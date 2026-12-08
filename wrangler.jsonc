@@ -1,5 +1,12 @@
 {
-  "name": "worker-platform",
-  "main": "src/index.js",
-  "compatibility_date": "2026-12-07"
+	"name": "worker-platform",
+	"main": "src/index.js",
+	"compatibility_date": "2026-12-07",
+	"d1_databases": [
+		{
+			"binding": "support_tickets",
+			"database_name": "support-tickets",
+			"database_id": "6fcce713-098f-4268-93e3-e278befd5e6a"
+		}
+	]
 }
