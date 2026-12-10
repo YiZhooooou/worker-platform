@@ -18,7 +18,66 @@ export default {
 
       return new Response("Hello from Yi's Worker!");
     }
+    
     if (url.pathname === "/tickets") {
+      if (request.method === "GET") {
+        const { results } = await env.support_tickets
+          .prepare("SELECT id, title, status FROM tickets ORDER BY id")
+          .all();
+
+        return Response.json({ tickets: results });
+      }
+
+      if (request.method === "POST") {
+        let body;
+
+        try {
+          body = await request.json();
+        } catch {
+          return Response.json(
+            { error: "Invalid JSON" },
+            { status: 400 }
+          );
+        }
+
+        if (
+          typeof body?.title !== "string" ||
+          body.title.trim().length === 0
+        ) {
+          return Response.json(
+            { error: "Title is required" },
+            { status: 400 }
+          );
+        }
+
+        const title = body.title.trim();
+
+        const result = await env.support_tickets
+          .prepare("INSERT INTO tickets (title) VALUES (?)")
+          .bind(title)
+          .run();
+
+        return Response.json(
+          {
+            ticket: {
+              id: result.meta.last_row_id,
+              title,
+              status: "open"
+            }
+          },
+          { status: 201 }
+        );
+      }
+
+      return Response.json(
+        { error: "Method not allowed" },
+        { status: 405, headers: { Allow: "GET, POST" } }
+      );
+    }
+    
+    const ticketMatch = url.pathname.match(/^\/tickets\/([1-9]\d*)$/);
+
+    if (ticketMatch) {
       if (request.method !== "GET") {
         return Response.json(
           { error: "Method not allowed" },
@@ -26,12 +85,23 @@ export default {
         );
       }
 
-      const { results } = await env.support_tickets
-        .prepare("SELECT id, title, status FROM tickets ORDER BY id")
-        .all();
+      const id = ticketMatch[1];
 
-      return Response.json({ tickets: results });
-  }
+      const ticket = await env.support_tickets
+        .prepare("SELECT id, title, status FROM tickets WHERE id = ?")
+        .bind(id)
+        .first();
+
+      if (!ticket) {
+        return Response.json(
+          { error: "Ticket not found" },
+          { status: 404 }
+        );
+      }
+
+      return Response.json({ ticket });
+    }
+
     return Response.json({ error: "Not found" }, { status: 404 });
   }
 };
