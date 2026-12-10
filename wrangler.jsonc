@@ -8,5 +8,11 @@
 			"database_name": "support-tickets",
 			"database_id": "6fcce713-098f-4268-93e3-e278befd5e6a"
 		}
+	],
+	"r2_buckets": [
+	{
+		"binding": "ATTACHMENTS",
+		"bucket_name": "ticket-attachments"
+	}
 	]
 }

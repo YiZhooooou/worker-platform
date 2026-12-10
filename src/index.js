@@ -18,7 +18,7 @@ export default {
 
       return new Response("Hello from Yi's Worker!");
     }
-    
+
     if (url.pathname === "/tickets") {
       if (request.method === "GET") {
         const { results } = await env.support_tickets
@@ -74,7 +74,7 @@ export default {
         { status: 405, headers: { Allow: "GET, POST" } }
       );
     }
-    
+
     const ticketMatch = url.pathname.match(/^\/tickets\/([1-9]\d*)$/);
 
     if (ticketMatch) {
@@ -102,6 +102,31 @@ export default {
       return Response.json({ ticket });
     }
 
+    if (url.pathname === "/attachments/sample.txt") {
+      const key = "sample.txt";
+
+      if (request.method === "PUT") {
+        await env.ATTACHMENTS.put(key, await request.text());
+        return Response.json({ key }, { status: 200 });
+      }
+
+      if (request.method === "GET") {
+        const file = await env.ATTACHMENTS.get(key);
+
+        if (!file) {
+          return Response.json({ error: "File not found" }, { status: 404 });
+        }
+
+        return new Response(file.body, {
+          headers: { "Content-Type": "text/plain; charset=utf-8" }
+        });
+      }
+
+      return Response.json(
+        { error: "Method not allowed" },
+        { status: 405, headers: { Allow: "GET, PUT" } }
+      );
+    }
     return Response.json({ error: "Not found" }, { status: 404 });
   }
 };
